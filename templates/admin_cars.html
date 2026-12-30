@@ -1,0 +1,95 @@
+{% extends "base_admin.html" %}
+{% block title %}Car Evaluations{% endblock %}
+{% block page_title %}Car Evaluations{% endblock %}
+{% block page_subtitle %}All car valuation requests stored in the system{% endblock %}
+
+{% block content %}
+<div class="table-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h5 class="mb-0 fw-bold">All Evaluations ({{ cars|length }})</h5>
+        <div class="d-flex gap-2 align-items-center">
+            <label class="small text-muted mb-0">Filter by Brand:</label>
+            <select class="form-select form-select-sm" style="width: auto;"
+                    onchange="window.location.href='{{ url_for('admin_cars') }}?brand=' + this.value">
+                <option value="all" {% if brand_filter == 'all' %}selected{% endif %}>All Brands</option>
+                {% for b in brands %}
+                <option value="{{ b }}" {% if brand_filter == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    {% if cars %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Car</th>
+                    <th>Year</th>
+                    <th>KM / Owners</th>
+                    <th>Fuel / Trans.</th>
+                    <th>Condition</th>
+                    <th>Price Range</th>
+                    <th>Avg. Price</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for car in cars %}
+                <tr>
+                    <td>{{ car.id }}</td>
+                    <td>
+                        <strong>{{ car.brand }}</strong><br>
+                        <span class="text-muted">{{ car.model }}</span>
+                    </td>
+                    <td>{{ car.year }}</td>
+                    <td>
+                        <small>{{ car.kilometer }} km</small><br>
+                        <small class="text-muted">{{ car.owners }} owner(s)</small>
+                    </td>
+                    <td>
+                        <small>{{ car.fuel }}</small><br>
+                        <small class="text-muted">{{ car.transmission }}</small>
+                    </td>
+                    <td>
+                        <small>Car: {{ car.condition }}</small><br>
+                        <small class="text-muted">Engine: {{ car.engine_condition }}</small>
+                    </td>
+                    <td class="small">
+                        ₹{{ "{:,.0f}".format(car.min_price) }} – ₹{{ "{:,.0f}".format(car.max_price) }}
+                    </td>
+                    <td class="text-success fw-bold">
+                        ₹{{ "{:,.0f}".format(car.average_price) }}
+                    </td>
+                    <td class="small text-muted">
+                        {{ car.created_at.strftime('%d %b %Y') if car.created_at else '-' }}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('admin_car_detail', car_id=car.id) }}"
+                               class="btn btn-sm btn-outline-primary" title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('delete_car', car_id=car.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Delete this car evaluation?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-center py-5 mb-0">
+        <i class="bi bi-car-front" style="font-size: 40px;"></i><br>
+        No car evaluations found.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

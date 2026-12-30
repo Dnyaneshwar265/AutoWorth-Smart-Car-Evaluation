@@ -1,0 +1,92 @@
+{% extends "base_admin.html" %}
+{% block title %}Contacts{% endblock %}
+{% block page_title %}Contact Messages{% endblock %}
+{% block page_subtitle %}Messages submitted from the Contact page{% endblock %}
+
+{% block content %}
+<div class="table-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h5 class="mb-0 fw-bold">All Contacts ({{ contacts|length }})</h5>
+        <div class="btn-group">
+            <a href="{{ url_for('admin_contacts', status='all') }}"
+               class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+            <a href="{{ url_for('admin_contacts', status='New') }}"
+               class="btn btn-sm {% if status_filter == 'New' %}btn-danger{% else %}btn-outline-danger{% endif %}">New</a>
+            <a href="{{ url_for('admin_contacts', status='Read') }}"
+               class="btn btn-sm {% if status_filter == 'Read' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Read</a>
+            <a href="{{ url_for('admin_contacts', status='Replied') }}"
+               class="btn btn-sm {% if status_filter == 'Replied' %}btn-success{% else %}btn-outline-success{% endif %}">Replied</a>
+        </div>
+    </div>
+
+    {% if contacts %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name / Email</th>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in contacts %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td>
+                        <strong>{{ c.name }}</strong><br>
+                        <a href="mailto:{{ c.email }}" class="small text-muted">{{ c.email }}</a>
+                    </td>
+                    <td>{{ c.subject }}</td>
+                    <td style="max-width: 280px;">
+                        <span class="text-muted small">{{ c.message[:100] }}{% if c.message|length > 100 %}...{% endif %}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ c.status|lower }}">{{ c.status }}</span>
+                    </td>
+                    <td class="small text-muted">
+                        {{ c.created_at.strftime('%d %b %Y<br>%H:%M') if c.created_at else '-' }}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            {% if c.status != 'Read' %}
+                            <form method="POST" action="{{ url_for('update_contact_status', contact_id=c.id) }}" class="d-inline">
+                                <input type="hidden" name="status" value="Read">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mark as Read">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if c.status != 'Replied' %}
+                            <form method="POST" action="{{ url_for('update_contact_status', contact_id=c.id) }}" class="d-inline">
+                                <input type="hidden" name="status" value="Replied">
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Mark as Replied">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('delete_contact', contact_id=c.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Delete this contact message?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-center py-5 mb-0">
+        <i class="bi bi-inbox" style="font-size: 40px;"></i><br>
+        No contact messages found.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base_admin.html" %}
+{% block title %}Car #{{ car.id }}{% endblock %}
+{% block page_title %}Car Evaluation #{{ car.id }}{% endblock %}
+{% block page_subtitle %}{{ car.brand }} {{ car.model }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="table-card">
+            <h5 class="fw-bold mb-4">
+                <i class="bi bi-car-front-fill text-primary me-2"></i>
+                {{ car.brand }} {{ car.model }}
+            </h5>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" style="width: 45%;">Brand</td>
+                            <td class="fw-bold">{{ car.brand }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Model</td>
+                            <td class="fw-bold">{{ car.model }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Manufacturing Year</td>
+                            <td>{{ car.year }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Kilometers Driven</td>
+                            <td>{{ car.kilometer }} km</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Number of Owners</td>
+                            <td>{{ car.owners }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" style="width: 45%;">Fuel Type</td>
+                            <td>{{ car.fuel }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Transmission</td>
+                            <td>{{ car.transmission }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Car Condition</td>
+                            <td>{{ car.condition }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Engine Condition</td>
+                            <td>{{ car.engine_condition }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Insurance</td>
+                            <td>{{ car.insurance }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            {% if car.user_name or car.user_email or car.user_phone %}
+            <hr>
+            <h6 class="fw-bold">User Information</h6>
+            <p class="mb-1">
+                {% if car.user_name %}<strong>Name:</strong> {{ car.user_name }} &nbsp;{% endif %}
+                {% if car.user_email %}<strong>Email:</strong> {{ car.user_email }} &nbsp;{% endif %}
+                {% if car.user_phone %}<strong>Phone:</strong> {{ car.user_phone }}{% endif %}
+            </p>
+            {% endif %}
+
+            <hr>
+            <p class="text-muted small mb-0">
+                Submitted on: {{ car.created_at.strftime('%d %B %Y at %H:%M') if car.created_at else '-' }}
+            </p>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="table-card text-center">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 40px;"></i>
+            <h6 class="text-muted mt-2 mb-1">Estimated Price Range</h6>
+            <h4 class="text-success fw-bold">
+                ₹{{ "{:,.0f}".format(car.min_price) }} – ₹{{ "{:,.0f}".format(car.max_price) }}
+            </h4>
+            <hr>
+            <h6 class="text-muted mb-1">Average Estimated Price</h6>
+            <h2 class="text-primary fw-bold">₹{{ "{:,.0f}".format(car.average_price) }}</h2>
+            <div class="alert alert-info small mt-3 mb-0 text-start">
+                This is an estimated value. Actual market price may vary depending on location, vehicle history and market demand.
+            </div>
+        </div>
+
+        <div class="mt-3 d-grid gap-2">
+            <a href="{{ url_for('admin_cars') }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+            <form method="POST" action="{{ url_for('delete_car', car_id=car.id) }}"
+                  onsubmit="return confirm('Delete this car evaluation permanently?');">
+                <button type="submit" class="btn btn-outline-danger w-100">
+                    <i class="bi bi-trash me-1"></i> Delete Evaluation
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

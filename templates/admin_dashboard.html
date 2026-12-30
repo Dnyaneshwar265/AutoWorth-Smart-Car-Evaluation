@@ -1,0 +1,145 @@
+{% extends "base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of AutoWorth system{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small">Total Contacts</p>
+                    <h3>{{ total_contacts }}</h3>
+                </div>
+                <div class="icon" style="background:#0875F9;">
+                    <i class="bi bi-envelope"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small">New Messages</p>
+                    <h3>{{ new_contacts }}</h3>
+                </div>
+                <div class="icon" style="background:#dc3545;">
+                    <i class="bi bi-envelope-exclamation"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small">Car Evaluations</p>
+                    <h3>{{ total_evaluations }}</h3>
+                </div>
+                <div class="icon" style="background:#198754;">
+                    <i class="bi bi-car-front"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="text-muted mb-1 small">Avg. Estimated Price</p>
+                    <h3>₹{{ "{:,.0f}".format(avg_price) }}</h3>
+                </div>
+                <div class="icon" style="background:#20c4e8;">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Contacts -->
+    <div class="col-lg-6">
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold">Recent Contacts</h5>
+                <a href="{{ url_for('admin_contacts') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            {% if recent_contacts %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Subject</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in recent_contacts %}
+                        <tr>
+                            <td>
+                                <strong>{{ c.name }}</strong><br>
+                                <small class="text-muted">{{ c.email }}</small>
+                            </td>
+                            <td>{{ c.subject[:40] }}{% if c.subject|length > 40 %}...{% endif %}</td>
+                            <td>
+                                <span class="badge badge-{{ c.status|lower }}">{{ c.status }}</span>
+                            </td>
+                            <td class="small text-muted">
+                                {{ c.created_at.strftime('%d %b %Y') if c.created_at else '-' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-4 mb-0">No contact messages yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Car Evaluations -->
+    <div class="col-lg-6">
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold">Recent Car Evaluations</h5>
+                <a href="{{ url_for('admin_cars') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            {% if recent_cars %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Car</th>
+                            <th>Avg. Price</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for car in recent_cars %}
+                        <tr>
+                            <td>
+                                <strong>{{ car.brand }} {{ car.model }}</strong><br>
+                                <small class="text-muted">{{ car.year }} · {{ car.fuel }}</small>
+                            </td>
+                            <td class="text-success fw-bold">₹{{ "{:,.0f}".format(car.average_price) }}</td>
+                            <td class="small text-muted">
+                                {{ car.created_at.strftime('%d %b %Y') if car.created_at else '-' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-4 mb-0">No car evaluations yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
